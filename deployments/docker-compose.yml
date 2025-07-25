@@ -1,0 +1,93 @@
+# Docker Compose設定ファイル
+# Gin Webアプリケーション用の開発環境
+
+services:
+  # Valkey（Redis互換）サービス
+  # キャッシュ、セッション管理、メッセージキューとして使用
+  valkey:
+    image: valkey/valkey:8-alpine # OSS Redis 互換フォーク（軽量版）
+    container_name: my-gin-app-valkey
+    ports:
+      - "6379:6379" # 標準のRedisポート
+    volumes:
+      - valkey_data:/data # データ永続化用ボリューム
+    environment:
+      # 環境変数でパスワードを設定（.envファイルで指定可能）
+      - VALKEY_PASSWORD=${VALKEY_PASSWORD:-}
+    command: >
+      sh -c "
+        if [ -n \"$$VALKEY_PASSWORD\" ]; then
+          valkey-server --requirepass \"$$VALKEY_PASSWORD\"
+        else
+          valkey-server
+        fi
+      "
+    restart: unless-stopped # コンテナが停止した場合は自動再起動
+    # ヘルスチェック設定（30秒間隔でpingコマンドを実行）
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - app-network
+
+  # Cloud Spanner エミュレーター
+  # 本番環境のSpannerと同じAPIを提供するローカル開発用サービス
+  spanner-emulator:
+    image: gcr.io/cloud-spanner-emulator/emulator:latest
+    container_name: my-gin-app-spanner
+    ports:
+      - "9010:9010" # gRPC+HTTP 両方のプロトコルに対応
+      - "9020:9020" # REST API用ポート
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # Ginアプリケーションサービス
+  app:
+    build: 
+      context: ..
+      dockerfile: deployments/docker/Dockerfile
+    container_name: my-gin-app
+    ports:
+      - "8080:8080" # Ginアプリケーションの標準ポート
+    environment:
+      # アプリケーション設定
+      - GIN_MODE=debug # 開発モード（本番環境ではreleaseに変更）
+      - PORT=8080
+      # Valkey設定
+      - VALKEY_HOST=valkey
+      - VALKEY_PORT=6379
+      - VALKEY_PASSWORD=${VALKEY_PASSWORD:-}
+      # Spanner設定
+      - SPANNER_EMULATOR_HOST=spanner-emulator:9010
+      - SPANNER_PROJECT_ID=test-project
+      - SPANNER_INSTANCE_ID=test-instance
+      - SPANNER_DATABASE_ID=test-database
+      # CORS設定
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8080
+    depends_on:
+      # 依存サービスの起動を待つ
+      - valkey
+      - spanner-emulator
+    restart: unless-stopped
+    # アプリケーションのヘルスチェック
+    healthcheck:
+      test: ["CMD", "sh", "-c", "wget --quiet --timeout=3 --tries=1 -O- http://localhost:8080/health | grep -q 'ok' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - app-network
+
+# 永続化ボリューム定義
+volumes:
+  valkey_data:
+    driver: local # ローカルストレージにデータを保存
+
+# ネットワーク定義
+networks:
+  app-network:
+    driver: bridge # サービス間通信用の内部ネットワーク

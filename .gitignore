@@ -1,0 +1,92 @@
+# プログラムとプラグインのバイナリ
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# go test -c で作成されるテストバイナリ
+*.test
+
+# goカバレッジツールの出力（特にLiteIDE使用時）
+*.out
+
+# Goワークスペースファイル
+go.work
+
+# 依存関係ディレクトリ（必要に応じて下記のコメントを外す）
+# vendor/
+
+# Goビルドキャッシュ
+.cache/
+
+# Air ライブリロードツール
+tmp/
+
+# 環境変数
+.env
+.env.local
+.env.*.local
+
+# IDEとエディタファイル
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS生成ファイル
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ログファイル
+*.log
+logs/
+
+# ランタイムデータ
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# カバレッジディレクトリ
+coverage/
+*.cover
+*.coverprofile
+
+# Docker
+.dockerignore
+
+# ローカル開発ファイル
+*.local
+
+# 一時ファイル
+*.tmp
+*.temp
+
+# ビルド成果物
+dist/
+build/
+bin/
+
+# データベースファイル
+*.db
+*.sqlite
+*.sqlite3
+
+# 証明書ファイル
+*.pem
+*.key
+*.crt
+
+# バックアップファイル
+*.backup
+*.bak
+
+# Claude Code設定（ローカル設定を非公開に保つ）
+.claude/settings.local.json

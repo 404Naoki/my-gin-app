@@ -1,0 +1,34 @@
+# 本番環境用設定
+server:
+  mode: release
+  port: 8080
+  cors_origins:
+    - "https://yourapp.com"
+    - "https://www.yourapp.com"
+
+valkey:
+  host: ${VALKEY_HOST}
+  port: ${VALKEY_PORT}
+  password: ${VALKEY_PASSWORD}
+  database: 0
+  max_retries: 5
+  pool_size: 20
+  connect_timeout: 5s
+  read_timeout: 3s
+  write_timeout: 3s
+
+spanner:
+  project_id: ${SPANNER_PROJECT_ID}
+  instance_id: ${SPANNER_INSTANCE_ID}
+  database_id: ${SPANNER_DATABASE_ID}
+  # 本番環境ではemulator_hostは設定しない
+
+logging:
+  level: info
+  format: json
+  output: stdout
+
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics

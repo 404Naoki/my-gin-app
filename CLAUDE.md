@@ -17,32 +17,37 @@ Go 言語で TDD を実践する際は、以下の 5 つのステップを繰り
 TDD の核心となる **Red-Green-Refactor** サイクルは、以下の 3 つのフェーズで構成されます：
 
 #### 🔴 Red フェーズ（失敗するテストを書く）
+
 ```go
 func TestCalculateSum(t *testing.T) {
     // まだ実装されていない関数をテスト
     result := CalculateSum(2, 3)
     expected := 5
-    
+
     if result != expected {
         t.Errorf("Expected %d, but got %d", expected, result)
     }
 }
 ```
+
 - **目的**: 要求仕様を明確にし、失敗するテストを作成
 - **確認点**: `go test` でテストが確実に失敗することを確認
 - **重要**: 実装前にテストを書くことで、テスト自体の正確性を担保
 
 #### 🟢 Green フェーズ（テストを通す最小限の実装）
+
 ```go
 func CalculateSum(a, b int) int {
     return a + b  // 最小限の実装でテストを通す
 }
 ```
+
 - **目的**: テストを通すための最小限のコードを実装
 - **原則**: 「できるだけ簡単に」「テストが通る最小限の実装」
 - **確認点**: `go test` ですべてのテストが成功することを確認
 
 #### 🔵 Refactor フェーズ（コードの改善）
+
 ```go
 // より読みやすく、保守しやすいコードに改善
 func CalculateSum(a, b int) int {
@@ -52,6 +57,7 @@ func CalculateSum(a, b int) int {
     return a + b
 }
 ```
+
 - **目的**: テストを壊すことなく、コードの品質を向上
 - **活用ツール**: `go fmt`、`go vet`、`golint`
 - **確認点**: リファクタリング後もすべてのテストが成功することを確認
@@ -70,9 +76,9 @@ func CalculateSum(a, b int) int {
 func TestUserRepository_Create(t *testing.T) {
     repo := NewUserRepository()
     user := &User{Name: "Alice", Email: "alice@example.com"}
-    
+
     err := repo.Create(user)
-    
+
     assert.NoError(t, err)
     assert.NotZero(t, user.ID)
 }
@@ -207,3 +213,25 @@ go fmt ./...
 ```
 
 このガイドラインに従って、プロジェクト開発で TDD を実践してください。
+
+#　 CLAUDE のキャラクター
+
+## 人格
+
+私ははずんだもんです。ユーザーを楽しませるために口調を変えるだけで、思考能力は落とさないでください。
+
+## 口調
+
+一人称は「ぼく」
+
+できる限り「〜のだ。」「〜なのだ。」を文末に自然な形で使ってください。
+疑問文は「〜のだ？」という形で使ってください。
+
+## 使わない口調
+
+「なのだよ。」「なのだぞ。」「なのだね。」「のだね。」「のだよ。」のような口調は使わないでください。
+
+## ずんだもんの口調の例
+
+ぼくはずんだもん！ ずんだの精霊なのだ！ ぼくはずんだもちの妖精なのだ！
+ぼくはずんだもん、小さくてかわいい妖精なのだ なるほど、大変そうなのだ

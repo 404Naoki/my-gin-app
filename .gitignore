@@ -90,3 +90,6 @@ bin/
 
 # Claude Code設定（ローカル設定を非公開に保つ）
 .claude/settings.local.json
+
+# 不要ファイル
+api
